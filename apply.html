@@ -180,6 +180,49 @@ h1{font-weight:800;letter-spacing:-.02em;line-height:.95;font-size:clamp(46px,5.
 .done .tick{background:var(--blue);box-shadow:none}
 .done h2{font-weight:800;letter-spacing:-.02em}
 .done a{border-radius:12px}
+
+/* ---------- clipper test edit panel + sweep transition ---------- */
+.card{overflow:hidden}
+.card.sizing{transition:height .45s cubic-bezier(.65,0,.35,1)}
+.wave{position:absolute;inset:-2px;z-index:30;pointer-events:none;transform:translateX(-102%);will-change:transform}
+.wave svg{position:absolute;top:0;height:100%;width:120px}
+.wave svg.r{right:-118px} .wave svg.l{left:-118px}
+.wave.w1{background:var(--blue)} .wave.w1 svg path{fill:var(--blue)}
+.wave.w2{background:#0E1F55} .wave.w2 svg path{fill:#0E1F55}
+.test-tag{display:inline-block;font-size:12.5px;font-weight:700;color:#BFD6FF;padding:6px 11px;border-radius:999px;box-shadow:0 0 0 1px var(--line-2) inset}
+.test h2{margin-top:16px;font-size:clamp(28px,3.4vw,40px);font-weight:800;font-stretch:125%;letter-spacing:-.02em;line-height:1}
+.test-lead{margin-top:12px;color:var(--muted);font-size:16px;line-height:1.6;max-width:520px}
+.steps{list-style:none;margin:26px 0 24px;display:grid;gap:12px}
+.steps>li{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:18px;border-radius:18px;box-shadow:0 0 0 1px var(--line) inset}
+.steps .n{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;background:rgba(47,107,255,.16);color:#BFD6FF;transition:background .3s,color .3s}
+.steps li.ok .n{background:var(--blue);color:#fff}
+.steps b{display:block;font-size:16px}
+.steps li>div>span{display:block;color:var(--muted);font-size:14px;margin-top:3px}
+.dl-btn{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:10px 16px;border-radius:10px;font-weight:700;font-size:14px;background:rgba(255,255,255,.06);box-shadow:0 0 0 1px var(--line-2) inset;transition:background .2s}
+.dl-btn:hover{background:rgba(255,255,255,.11)}
+.drop{position:relative;display:grid;place-items:center;text-align:center;gap:4px;margin-top:12px;padding:26px 16px;border-radius:14px;cursor:pointer;
+  border:1.5px dashed rgba(150,180,255,.35);background:rgba(255,255,255,.02);transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--blue);background:rgba(47,107,255,.07)}
+.drop b{font-size:15px} .drop small{color:var(--muted);font-size:13px}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.up{margin-top:12px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.03);box-shadow:0 0 0 1px var(--line) inset}
+.up-row{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.up-row span:first-child{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.up-row span:last-child{color:var(--muted);flex-shrink:0;font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:999px;background:rgba(150,180,255,.12);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--blue);transition:width .25s linear}
+.up.done .bar i{background:var(--ok)}
+.up-actions{margin-top:8px;font-size:13px}
+.link-btn{border:0;background:none;color:var(--muted);font:600 14px 'Archivo',sans-serif;cursor:pointer;padding:6px 2px;text-decoration:underline;text-underline-offset:3px}
+.link-btn:hover{color:#fff}
+.test-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+#test-status{margin-top:12px;text-align:center;font-size:14px;font-weight:600;min-height:20px}
+#test-status.err{color:var(--err)}
+.pop-in>*{opacity:0;transform:translateY(14px);animation:up .55s var(--ease) forwards}
+.pop-in>*:nth-child(2){animation-delay:.05s}.pop-in>*:nth-child(3){animation-delay:.1s}.pop-in>*:nth-child(4){animation-delay:.15s}
+.pop-in>*:nth-child(5){animation-delay:.2s}.pop-in>*:nth-child(6){animation-delay:.25s}.pop-in>*:nth-child(7){animation-delay:.3s}
+.done.pop-in>.tick{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.wave{display:none}.pop-in>*{animation:none;opacity:1;transform:none}.card.sizing{transition:none}}
 </style>
 </head>
 <body>
@@ -208,7 +251,7 @@ h1{font-weight:800;letter-spacing:-.02em;line-height:.95;font-size:clamp(46px,5.
     </div>
   </section>
 
-  <section class="card reveal" style="animation-delay:.1s">
+  <section class="card reveal" id="card" style="animation-delay:.1s">
     <form id="apply-form" autocomplete="off">
       <div class="hp" aria-hidden="true">
         <label for="jx-hp-field">Leave this blank</label>
@@ -318,6 +361,30 @@ h1{font-weight:800;letter-spacing:-.02em;line-height:.95;font-size:clamp(46px,5.
       <button type="submit" class="submit-btn" id="submit-btn">Submit Application</button>
       <div id="status" role="status"></div>
     </form>
+
+    <div class="test" id="test" hidden>
+      <span class="test-tag">Optional, but it helps a lot</span>
+      <h2>Make your application stronger</h2>
+      <p class="test-lead">Edit a 60-second clip from one of our streams and upload it here. We get to see how you edit straight away, so there's no trial period.</p>
+      <ol class="steps">
+        <li id="st1"><span class="n">1</span><div><b>Download the clip</b><span>60 seconds of raw stream footage.</span>
+          <a class="dl-btn" id="raw-dl" href="#" target="_blank" rel="noopener">Download raw clip</a></div></li>
+        <li id="st2"><span class="n">2</span><div><b>Edit it</b><span>Cut it the way you'd post it on JettismToo.</span></div></li>
+        <li id="st3"><span class="n">3</span><div><b>Upload your edit</b><span>MP4 or MOV, up to 500 MB.</span>
+          <label class="drop" id="drop"><b>Choose a video</b><small>or drag it here</small><input type="file" id="edit-file" accept="video/*"></label>
+          <div class="up" id="up" hidden>
+            <div class="up-row"><span id="up-name"></span><span id="up-pct"></span></div>
+            <div class="bar"><i id="up-bar"></i></div>
+            <div class="up-actions"><button type="button" class="link-btn" id="up-change">Use a different file</button></div>
+          </div></div></li>
+      </ol>
+      <button type="button" class="submit-btn" id="test-submit" disabled style="width:100%">Submit application</button>
+      <div class="test-foot">
+        <button type="button" class="link-btn" id="test-back">Back to my answers</button>
+        <button type="button" class="link-btn" id="test-skip">Submit without a test edit</button>
+      </div>
+      <div id="test-status" role="status"></div>
+    </div>
 
     <div class="done" id="done" hidden>
       <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
@@ -471,6 +538,126 @@ h1{font-weight:800;letter-spacing:-.02em;line-height:.95;font-size:clamp(46px,5.
 
     function setStatus(text, cls){ statusEl.textContent = text; statusEl.className = cls || ''; }
 
+    // ── Clipper test edit ──
+    const IDEA_API = 'https://script.google.com/macros/s/AKfycbyptp2MjQ9GkoG1M0LLWY0zJlYWbma1pkAwtEGVNSYctJoQpH0SR2YVj5h_oxZm6LXH/exec';
+    const TEST_EDIT = {
+      roles: ['Clipper'],      // roles that get the test-edit step
+      rawClipUrl: '',          // link to the raw 60-second clip; the step only appears once this is set
+      maxBytes: 500 * 1024 * 1024
+    };
+    const testOn = function(pos){ return !!TEST_EDIT.rawClipUrl && TEST_EDIT.roles.indexOf(pos) !== -1; };
+    let pending = null, edit = null, uploading = null;
+
+    // ── sweep transition: two waves cross the card, the content swaps underneath, the card resizes ──
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const WAVE_R = '<svg class="r" viewBox="0 0 120 800" preserveAspectRatio="none"><path d="M0 0H50C110 100 -10 200 50 300S110 500 50 600 -10 700 50 800H0Z"/></svg>';
+    const WAVE_L = '<svg class="l" viewBox="0 0 120 800" preserveAspectRatio="none"><path d="M120 0H70C10 100 130 200 70 300S10 500 70 600 130 700 70 800H120Z"/></svg>';
+    function sweep(fromEl, toEl){
+      return new Promise(function(resolve){
+        const card = $('card');
+        const top = card.getBoundingClientRect().top + window.scrollY - 90;
+        if(reduceMotion){ fromEl.hidden = true; toEl.hidden = false; window.scrollTo({top: top}); resolve(); return; }
+        const h0 = card.offsetHeight;
+        const mk = function(cls){ const w = document.createElement('div'); w.className = 'wave ' + cls; w.innerHTML = WAVE_L + WAVE_R; return w; };
+        const w1 = mk('w1'), w2 = mk('w2');
+        card.append(w2, w1);
+        const ease = 'cubic-bezier(.7,0,.25,1)';
+        const IN = [{transform:'translateX(calc(-100% - 130px))'}, {transform:'translateX(0)'}];
+        const OUT = [{transform:'translateX(0)'}, {transform:'translateX(calc(100% + 130px))'}];
+        w2.animate(IN, {duration:430, easing:ease, fill:'forwards'});
+        w1.animate(IN, {duration:430, delay:80, easing:ease, fill:'forwards'}).onfinish = function(){
+          card.style.height = h0 + 'px';
+          fromEl.hidden = true; toEl.hidden = false;
+          toEl.classList.remove('pop-in'); void toEl.offsetWidth;
+          const h1 = card.scrollHeight;
+          card.classList.add('sizing');
+          requestAnimationFrame(function(){ card.style.height = h1 + 'px'; });
+          if(Math.abs(window.scrollY - top) > 40) window.scrollTo({top: top, behavior:'smooth'});
+          setTimeout(function(){
+            toEl.classList.add('pop-in');
+            w1.animate(OUT, {duration:480, easing:ease, fill:'forwards'});
+            w2.animate(OUT, {duration:480, delay:80, easing:ease, fill:'forwards'}).onfinish = function(){
+              w1.remove(); w2.remove(); card.classList.remove('sizing'); card.style.height = ''; resolve();
+            };
+          }, 70);
+        };
+      });
+    }
+
+    // ── upload: ask the Idea Board script for a Drive upload link, send the file straight to it ──
+    function ideaApi(body){
+      return fetch(IDEA_API, {method:'POST', body: JSON.stringify(body)}).then(function(r){ return r.json(); });
+    }
+    function putFile(url, file, onProgress){
+      return new Promise(function(resolve, reject){
+        const x = new XMLHttpRequest(); uploading = x;
+        x.open('PUT', url);
+        x.upload.onprogress = function(e){ if(e.lengthComputable) onProgress(e.loaded / e.total); };
+        x.onload = function(){ (x.status >= 200 && x.status < 300) ? resolve() : reject(new Error('status')); };
+        x.onerror = function(){ reject(new Error('network')); };
+        x.onabort = function(){ reject(new Error('aborted')); };
+        x.send(file);
+      });
+    }
+    function setPct(p, label){ $('up-bar').style.width = (p * 100).toFixed(1) + '%'; $('up-pct').textContent = label || Math.round(p * 100) + '%'; }
+    function setSubmitReady(){ $('test-submit').disabled = !edit || submitting; }
+    function testStatus(t, c){ const el = $('test-status'); el.textContent = t || ''; el.className = c || ''; }
+    async function startUpload(file){
+      testStatus('');
+      if(!file) return;
+      if(!/^video\//.test(file.type) && !/\.(mp4|mov|m4v|webm|mkv)$/i.test(file.name)) return testStatus("That file isn't a video. Pick an MP4 or MOV.", 'err');
+      if(file.size > TEST_EDIT.maxBytes) return testStatus('That video is over 500 MB. Export a smaller version and try again.', 'err');
+      if(uploading) uploading.abort();
+      edit = null; setSubmitReady(); $('st3').classList.remove('ok');
+      $('drop').hidden = true; $('up').hidden = false; $('up').classList.remove('done');
+      $('up-name').textContent = file.name; setPct(0, 'Starting…');
+      try {
+        const s = await ideaApi({action:'clip.start', name:file.name, size:file.size, mime:file.type || 'video/mp4',
+          discord:$('discord').value, device:deviceId(), origin:location.origin});
+        if(!s.ok) throw new Error(s.error || 'start');
+        await putFile(s.uploadUrl, file, function(p){ setPct(p); });
+        setPct(1, 'Finishing…');
+        let d = null;
+        for(let i = 0; i < 4 && !(d && d.ok); i++){
+          d = await ideaApi({action:'clip.done', token:s.token});
+          if(!d.ok) await new Promise(function(r){ setTimeout(r, 1500); });
+        }
+        if(!d || !d.ok) throw new Error('done');
+        uploading = null; edit = {url:d.url, name:file.name};
+        $('up').classList.add('done'); setPct(1, 'Uploaded'); $('st3').classList.add('ok'); setSubmitReady();
+      } catch(err){
+        uploading = null;
+        if(err.message === 'aborted') return;
+        $('up').hidden = true; $('drop').hidden = false;
+        const m = {too_big:'That video is over 500 MB.', not_video:"That file isn't a video.", busy:'Too many uploads right now.'}[err.message];
+        testStatus((m || "The upload didn't go through.") + ' Try again, or submit without a test edit.', 'err');
+      }
+    }
+    $('edit-file').addEventListener('change', function(){ startUpload(this.files[0]); this.value = ''; });
+    ['dragenter','dragover'].forEach(function(t){ $('drop').addEventListener(t, function(e){ e.preventDefault(); this.classList.add('over'); }); });
+    ['dragleave','drop'].forEach(function(t){ $('drop').addEventListener(t, function(){ this.classList.remove('over'); }); });
+    $('drop').addEventListener('drop', function(e){ e.preventDefault(); startUpload(e.dataTransfer.files[0]); });
+    $('up-change').addEventListener('click', function(){
+      if(uploading) uploading.abort();
+      edit = null; setSubmitReady(); $('st3').classList.remove('ok');
+      $('up').hidden = true; $('drop').hidden = false; $('edit-file').click();
+    });
+    $('raw-dl').addEventListener('click', function(){ $('st1').classList.add('ok'); });
+    $('test-back').addEventListener('click', function(){ if(!submitting) sweep($('test'), form); });
+    $('test-submit').addEventListener('click', function(){
+      if(!pending || !edit) return;
+      const d = Object.assign({}, pending);
+      d.experience = d.experience + '\n\n--- Test edit ---\n' + edit.url;
+      d.submitted_at = new Date().toISOString();
+      sendApplication(d, $('test-submit'), testStatus, $('test'));
+    });
+    $('test-skip').addEventListener('click', function(){
+      if(!pending || submitting) return;
+      if(uploading) uploading.abort();
+      const d = Object.assign({}, pending, {submitted_at: new Date().toISOString()});
+      sendApplication(d, $('test-submit'), testStatus, $('test'));
+    });
+
     form.addEventListener('submit', async function(e){
       e.preventDefault();
       setStatus('');
@@ -507,10 +694,23 @@ h1{font-weight:800;letter-spacing:-.02em;line-height:.95;font-size:clamp(46px,5.
         device: deviceId()
       };
 
-      submitting = true;
-      btn.disabled = true;
-      btn.textContent = 'Submitting...';
+      if(testOn(position)){
+        pending = data;
+        $('raw-dl').href = TEST_EDIT.rawClipUrl;
+        testStatus('');
+        setSubmitReady();
+        await sweep(form, $('test'));
+        return;
+      }
+      sendApplication(data, btn, setStatus, form);
+    });
 
+    async function sendApplication(data, b, status, fromEl){
+      submitting = true;
+      b.disabled = true;
+      const label = b.textContent;
+      b.textContent = 'Submitting...';
+      status('');
       try {
         // text/plain keeps this a "simple" request, so the browser can read Google's reply
         const res = await fetch(ENDPOINT_URL, {
@@ -524,28 +724,29 @@ h1{font-weight:800;letter-spacing:-.02em;line-height:.95;font-size:clamp(46px,5.
           lsSet(LS_LAST, String(Date.now()));
           form.reset();
           applyRole('');
-          setStatus('');
-          form.hidden = true;
-          $('done').hidden = false;
-          $('done').scrollIntoView({behavior:'smooth', block:'center'});
+          pending = null; edit = null;
+          submitting = false;
           if (window.jxTrack) window.jxTrack('apply');
+          await sweep(fromEl, $('done'));
+          return;
         } else if(json && json.error === 'cooldown'){
           lsSet(LS_LAST, String(Date.now() + (json.retryAfterMs || COOLDOWN_MS) - COOLDOWN_MS));
-          setStatus('');
+          status(fromEl === form ? '' : "You've already applied recently. Try again later.", 'err');
         } else if(json && json.error === 'invalid'){
-          setStatus(json.message || 'Please check your answers and try again.', 'err');
+          status(json.message || 'Please check your answers and try again.', 'err');
         } else {
-          setStatus('The server is busy. Please try again in a minute.', 'err');
+          status('The server is busy. Please try again in a minute.', 'err');
         }
       } catch(err){
-        setStatus('Something went wrong. Please try again in a minute.', 'err');
+        status('Something went wrong. Please try again in a minute.', 'err');
       }
 
       submitting = false;
-      btn.textContent = 'Submit Application';
-      btn.disabled = false;
+      b.textContent = label;
+      b.disabled = false;
+      if(b.id === 'test-submit') setSubmitReady();
       refreshCooldown();
-    });
+    }
   </script>
 <script src="/t.js" defer></script>
 </body>

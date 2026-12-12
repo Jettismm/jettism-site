@@ -101,6 +101,8 @@ h1,h2,label,p,li,span,a,button,dt,dd{text-shadow:0 2px 6px rgba(0,0,0,.45)}
 .detail dd{overflow-wrap:anywhere}
 #empty{text-align:center;color:rgba(255,255,255,.8);padding:40px 0;font-size:14px}
 .detail dd{white-space:pre-wrap}
+.test-edit-link{display:inline-flex;align-items:center;font-size:12px;font-weight:700;color:#fff;background:#2F6BFF;padding:6px 11px;border-radius:8px;text-decoration:none;white-space:nowrap}
+.test-edit-link:hover{background:#4A7DFF}
 </style>
 </head>
 <body>
@@ -371,7 +373,15 @@ h1,h2,label,p,li,span,a,button,dt,dd{text-shadow:0 2px 6px rgba(0,0,0,.45)}
 
   // Creative Director answers reuse the same sheet columns, so label them for what was asked
   const IDEA_SPLIT = '\n\n--- How they come up with ideas ---\n';
+  const EDIT_SPLIT = '\n\n--- Test edit ---\n';
+  // Clippers can attach a test edit; its Drive link is saved at the end of their experience answer
+  function testEdit(r){
+    const parts = String(r.experience || '').split(EDIT_SPLIT);
+    const url = (parts[1] || '').trim();
+    return { experience: parts[0], url: /^https:\/\/drive\.google\.com\//.test(url) ? url : '' };
+  }
   function detailHtml(r){
+    r = Object.assign({}, r, { experience: testEdit(r).experience });
     const dd = function(label, v){ return '<dt>' + label + '</dt><dd>' + escapeHtml(v) + '</dd>'; };
     if(r.position === 'Creative Director'){
       const parts = String(r.experience || '').split(IDEA_SPLIT);
@@ -423,6 +433,7 @@ h1,h2,label,p,li,span,a,button,dt,dd{text-shadow:0 2px 6px rgba(0,0,0,.45)}
             '<span class="discord">' + escapeHtml(r.discord) + '</span>' +
             '<span class="time">' + escapeHtml(when) + '</span>' +
             '<div class="card-actions">' +
+              (testEdit(r).url ? '<a class="test-edit-link" href="' + escapeHtml(testEdit(r).url) + '" target="_blank" rel="noopener noreferrer">Watch test edit</a>' : '') +
               '<a class="portfolio-link" href="' + escapeHtml(safeHref(r.portfolio)) + '" target="_blank" rel="noopener noreferrer">' +
                 escapeHtml(getLinkLabel(r.portfolio)) + ' ↗</a>' +
               '<button class="delete-btn" data-row="' + escapeHtml(r._row) + '">Delete</button>' +
@@ -447,7 +458,7 @@ h1,h2,label,p,li,span,a,button,dt,dd{text-shadow:0 2px 6px rgba(0,0,0,.45)}
         card.querySelector('.detail').classList.toggle('open');
       });
     });
-    list.querySelectorAll('.portfolio-link').forEach(function(a){
+    list.querySelectorAll('.portfolio-link, .test-edit-link').forEach(function(a){
       a.addEventListener('click', function(e){ e.stopPropagation(); });
     });
     list.querySelectorAll('.delete-btn').forEach(function(b){

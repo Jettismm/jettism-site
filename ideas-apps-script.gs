@@ -27,6 +27,10 @@ function doPost(e) {
   // Visitor tracking from public pages (no sign-in, no lock). See "site analytics" below.
   if (req.action === 'track') return trackHit(req);
 
+  // Clipper test edits from the apply page (no sign-in). See "clipper test edits" below.
+  if (req.action === 'clip.start') return clipStart(req);
+  if (req.action === 'clip.done') return clipDone(req);
+
   // Sign in once with Google, then use a long-lived site session (stays signed in for a year).
   if (req.action === 'login') {
     const g = verify(req.idToken);
@@ -601,6 +605,81 @@ function analyticsStats(range, who) {
   cache.put('an_' + range, JSON.stringify(result), 60);   // reuse for a minute
   result.email = who.email;
   return result;
+}
+
+/* ---------- clipper test edits (apply page) ---------- */
+
+/**
+ * Clipper applicants can upload an edit of the test clip. The browser asks for an upload link
+ * (clip.start), sends the video straight to Google Drive with it, then asks for the finished
+ * file's link (clip.done), which goes into their application. Files land in the
+ * "Clipper test edits" folder inside the Idea Board folder, private to this account.
+ */
+const CLIP_MAX_BYTES = 500 * 1024 * 1024;
+const CLIP_ORIGINS = ['https://jettism.productions', 'https://www.jettism.productions'];
+
+function clipFolder() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('CLIP_FOLDER_ID');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const f = DriveApp.getFolderById(FOLDER_ID).createFolder('Clipper test edits');
+  props.setProperty('CLIP_FOLDER_ID', f.getId());
+  return f;
+}
+
+function clipStart(req) {
+  const size = Number(req.size);
+  const mime = String(req.mime || '').toLowerCase();
+  if (!(size > 0) || size > CLIP_MAX_BYTES) return out({ ok: false, error: 'too_big' });
+  if (mime.indexOf('video/') !== 0) return out({ ok: false, error: 'not_video' });
+  const device = String(req.device || '').replace(/[^\w-]/g, '').slice(0, 64) || 'unknown';
+
+  // flood protection: 4 uploads per device per hour, 120 per day overall
+  const cache = CacheService.getScriptCache();
+  const dk = 'clp_' + device, gk = 'clp_day_' + Utilities.formatDate(new Date(), ANALYTICS_TZ, 'yyyyMMdd');
+  const dn = Number(cache.get(dk) || 0), gn = Number(cache.get(gk) || 0);
+  if (dn >= 4 || gn >= 120) return out({ ok: false, error: 'busy' });
+  cache.put(dk, String(dn + 1), 3600); cache.put(gk, String(gn + 1), 21600);
+
+  const discord = String(req.discord || 'unknown').replace(/[^\w.\- ]/g, '').trim().slice(0, 40) || 'unknown';
+  const ext = (String(req.name || '').match(/\.([a-z0-9]{2,5})$/i) || [, 'mp4'])[1].toLowerCase();
+  const token = Utilities.getUuid().replace(/-/g, '').slice(0, 10);
+  const name = discord + ' - test edit - ' + Utilities.formatDate(new Date(), ANALYTICS_TZ, 'yyyy-MM-dd') + ' - ' + token + '.' + ext;
+  const origin = CLIP_ORIGINS.indexOf(req.origin) !== -1 ? req.origin : CLIP_ORIGINS[0];
+
+  const res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', {
+    method: 'post',
+    contentType: 'application/json; charset=UTF-8',
+    payload: JSON.stringify({ name: name, parents: [clipFolder().getId()], mimeType: mime }),
+    headers: {
+      Authorization: 'Bearer ' + ScriptApp.getOAuthToken(),
+      'X-Upload-Content-Type': mime,
+      'X-Upload-Content-Length': String(size),
+      Origin: origin                 // lets the browser send the file to this link directly
+    },
+    muteHttpExceptions: true
+  });
+  const h = res.getHeaders();
+  const uploadUrl = h.Location || h.location;
+  if (res.getResponseCode() !== 200 || !uploadUrl) return out({ ok: false, error: 'drive', code: res.getResponseCode() });
+  return out({ ok: true, uploadUrl: uploadUrl, token: token });
+}
+
+function clipDone(req) {
+  const token = String(req.token || '').replace(/[^a-f0-9]/g, '').slice(0, 10);
+  if (token.length !== 10) return out({ ok: false });
+  const files = clipFolder().searchFiles('title contains "' + token + '" and trashed = false');
+  if (!files.hasNext()) return out({ ok: false, error: 'not_found' });
+  const f = files.next();
+  return out({ ok: true, url: 'https://drive.google.com/file/d/' + f.getId() + '/view', size: f.getSize() });
+}
+
+/** Run once from the editor: creates the "Clipper test edits" folder and confirms Drive uploads are allowed. */
+function clipSetup() {
+  const f = clipFolder();
+  ScriptApp.getOAuthToken();
+  UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/about?fields=user', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } });
+  Logger.log('Test edits folder ready: ' + f.getUrl());
 }
 
 /**
