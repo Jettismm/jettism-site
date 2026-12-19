@@ -542,7 +542,7 @@ h1{font-weight:800;letter-spacing:-.02em;line-height:.95;font-size:clamp(46px,5.
     const IDEA_API = 'https://script.google.com/macros/s/AKfycbyptp2MjQ9GkoG1M0LLWY0zJlYWbma1pkAwtEGVNSYctJoQpH0SR2YVj5h_oxZm6LXH/exec';
     const TEST_EDIT = {
       roles: ['Clipper'],      // roles that get the test-edit step
-      rawClipUrl: '',          // link to the raw 60-second clip; the step only appears once this is set
+      rawClipUrl: 'https://drive.google.com/uc?export=download&id=1im28SkEAjkUnl5vOWNT9cNJkH_BYqkg7',          // link to the raw 60-second clip; the step only appears once this is set
       maxBytes: 500 * 1024 * 1024
     };
     const testOn = function(pos){ return !!TEST_EDIT.rawClipUrl && TEST_EDIT.roles.indexOf(pos) !== -1; };
